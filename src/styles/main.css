@@ -132,6 +132,10 @@ body {
 
 .strikes {
   display: flex;
+}
+
+.strikes[hidden] {
+  display: none;
   gap: 4px;
 }
 
@@ -449,6 +453,46 @@ body {
 
 .record strong {
   color: var(--ink);
+}
+
+.btn--share {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
+.mistakes {
+  margin-top: 16px;
+}
+
+.mistakes__title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mistakes__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #3b3a3e;
+}
+
+.mistakes__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mistakes__count {
+  flex: none;
+  font-family: var(--typed);
+  font-weight: 700;
+  color: var(--stamp-red);
 }
 
 .actions {

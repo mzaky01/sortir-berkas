@@ -48,7 +48,7 @@
           <p class="eyebrow">Hari pertama magang</p>
           <h1 class="title">Sortir<br />Berkas</h1>
           <p class="lead">
-            Berkas datang terus dari baki. Geser tiap berkas ke map yang benar sebelum jatuh ke map yang salah.
+            Game satu menit untuk melatih ketelitian: baca cepat, putuskan tepat, seperti kerja di meja administrasi.
           </p>
           <ul class="rules">
             <li><span class="dot dot--blue"></span>Cocokkan warna pojok berkas dengan mapnya.</li>
@@ -57,6 +57,7 @@
           </ul>
           <div class="actions">
             <button class="btn" id="btn-start" type="button">Mulai kerja</button>
+            <button class="btn btn--ghost" id="btn-practice" type="button">Latihan teliti</button>
             <button class="btn btn--ghost btn--small" id="btn-sound" type="button" aria-pressed="false">
               Suara: nyala
             </button>
@@ -148,9 +149,52 @@
           <p class="record" id="over-best"></p>
           <div class="actions">
             <button class="btn" id="btn-retry" type="button">Masuk kerja lagi</button>
+            <a
+              class="btn btn--ghost btn--share"
+              id="btn-share-over"
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener"
+              >Bagikan skor</a
+            >
             <button class="btn btn--ghost" id="btn-over-menu" type="button">Ke menu</button>
           </div>
           <span class="stamp stamp--red" aria-hidden="true">Teguran</span>
+        </article>
+      </section>
+
+      <section class="screen" id="screen-practice" hidden>
+        <article class="sheet sheet--recap">
+          <span class="tape" aria-hidden="true"></span>
+          <p class="eyebrow">Hasil latihan</p>
+          <h2 class="heading" id="practice-title">Ketelitian 0%</h2>
+          <dl class="stats">
+            <div>
+              <dt>Berkas beres</dt>
+              <dd id="practice-filed">0</dd>
+            </div>
+            <div>
+              <dt>Salah map</dt>
+              <dd id="practice-wrong">0</dd>
+            </div>
+          </dl>
+          <p class="note" id="practice-clean" hidden>Tanpa salah sama sekali. Teliti kali!</p>
+          <div class="mistakes" id="practice-mistakes-box" hidden>
+            <h3 class="mistakes__title">Yang perlu diperhatikan</h3>
+            <ul class="mistakes__list" id="practice-mistakes"></ul>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btn-practice-again" type="button">Latihan lagi</button>
+            <a
+              class="btn btn--ghost btn--share"
+              id="btn-share-practice"
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener"
+              >Bagikan hasil</a
+            >
+            <button class="btn btn--ghost" id="btn-practice-menu" type="button">Ke menu</button>
+          </div>
         </article>
       </section>
 

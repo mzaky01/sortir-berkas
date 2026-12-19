@@ -107,3 +107,17 @@ export const SCOLD = [
   'Baca dulu judulnya, Dek.',
   'Aduh, salah map lagi.',
 ];
+
+/** Mode latihan: semua berkas tanpa warna, tanpa teguran, kesalahan dirangkum di akhir. */
+export const PRACTICE_PLAN: DayPlan = {
+  name: 'Latihan',
+  targets: ['surat', 'kuitansi', 'formulir', 'laporan'],
+  hideTagChance: 1,
+  cancelChance: 0,
+  fallTime: [7.2, 5.6],
+  spawnEvery: [2, 1.5],
+  newTarget: null,
+  memo: 'Semua berkas datang tanpa warna, jadi baca judulnya. Tidak ada teguran. Kesalahanmu dicatat dan dirangkum di akhir.',
+};
+
+export const GAME_URL = 'https://mzaky01.github.io/sortir-berkas/';

@@ -10,9 +10,12 @@ import './styles/main.css';
 import { Sfx } from './game/audio';
 import { TARGETS } from './game/config';
 import { Game } from './game/game';
-import type { DaySummary, RunSummary } from './game/game';
+import type { DaySummary, GameMode, PracticeSummary, RunSummary } from './game/game';
+import { describeMistake, groupMistakes } from './game/practice';
 import { formatScore } from './game/rules';
 import { accuracy } from './game/score';
+import { handleShareClick, shareText, whatsappUrl } from './share';
+import type { ShareResult } from './share';
 import { storage } from './storage';
 import { $, showScreen } from './ui/dom';
 import { Hud } from './ui/hud';
@@ -40,6 +43,9 @@ const game = new Game(
     },
     gameOver: (summary) => {
       showGameOver(summary);
+    },
+    practiceEnd: (summary) => {
+      showPracticeResult(summary);
     },
   },
   {
@@ -92,11 +98,14 @@ function showMemo(): void {
   if (plan.newTarget) {
     const style = TARGETS[plan.newTarget];
     subject.innerHTML = `Map baru: <span class="chip" style="background:${style.color}">${style.label}</span>`;
+  } else if (game.mode === 'latihan') {
+    subject.textContent = 'Latihan ketelitian';
   } else {
     subject.textContent = plan.name.startsWith('Lembur') ? 'Lembur' : 'Tugas harian';
   }
   $('memo-text').textContent = plan.memo;
   hud.visible = true;
+  hud.showStrikes = game.mode === 'kerja';
   showScreen('memo');
 }
 
@@ -131,8 +140,51 @@ function showGameOver(summary: RunSummary): void {
   } else {
     record.innerHTML = `Rekor kamu: <strong>${formatScore(best)}</strong>`;
   }
+  setShare('btn-share-over', { mode: 'kerja', score: summary.score, day: summary.day });
   hud.clearToast();
   showScreen('over');
+}
+
+function showPracticeResult(summary: PracticeSummary): void {
+  const percent = accuracy(summary.filed, summary.wrong);
+  $('practice-title').textContent = `Ketelitian ${percent}%`;
+  $('practice-filed').textContent = String(summary.filed);
+  $('practice-wrong').textContent = String(summary.wrong);
+
+  const groups = groupMistakes(summary.mistakes).slice(0, 5);
+  $('practice-clean').hidden = summary.wrong > 0 || summary.filed === 0;
+  $('practice-mistakes-box').hidden = groups.length === 0;
+  $('practice-mistakes').replaceChildren(
+    ...groups.map((group) => {
+      const item = document.createElement('li');
+      const text = document.createElement('span');
+      text.textContent = describeMistake(group);
+      const count = document.createElement('span');
+      count.className = 'mistakes__count';
+      count.textContent = `${group.count}x`;
+      item.append(text, count);
+      return item;
+    }),
+  );
+
+  setShare('btn-share-practice', { mode: 'latihan', accuracy: percent, filed: summary.filed });
+  hud.clearToast();
+  showScreen('practice');
+}
+
+const shareTexts = new Map<string, string>();
+
+function setShare(id: string, result: ShareResult): void {
+  const text = shareText(result);
+  shareTexts.set(id, text);
+  $(id).setAttribute('href', whatsappUrl(text));
+}
+
+for (const id of ['btn-share-over', 'btn-share-practice']) {
+  $(id).addEventListener('click', (event) => {
+    const text = shareTexts.get(id);
+    if (text) handleShareClick(event, text);
+  });
 }
 
 function syncSoundLabels(): void {
@@ -162,9 +214,15 @@ function resume(): void {
   game.setPaused(false);
 }
 
+function startRun(mode: GameMode): void {
+  sfx.unlock();
+  game.newRun(mode);
+  showMemo();
+}
+
 $('btn-start').addEventListener('click', () => {
   sfx.unlock();
-  game.newRun();
+  game.newRun('kerja');
   if (import.meta.env.DEV) {
     const day = Number(new URLSearchParams(location.search).get('hari'));
     if (day > 1) game.jumpToDay(day - 1);
@@ -183,9 +241,15 @@ $('btn-next').addEventListener('click', () => {
   showMemo();
 });
 $('btn-retry').addEventListener('click', () => {
-  game.newRun();
-  showMemo();
+  startRun('kerja');
 });
+$('btn-practice').addEventListener('click', () => {
+  startRun('latihan');
+});
+$('btn-practice-again').addEventListener('click', () => {
+  startRun('latihan');
+});
+$('btn-practice-menu').addEventListener('click', showTitle);
 $('btn-over-menu').addEventListener('click', showTitle);
 $('btn-pause').addEventListener('click', pause);
 $('btn-resume').addEventListener('click', resume);

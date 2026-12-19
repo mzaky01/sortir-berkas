@@ -17,6 +17,11 @@ export class Hud {
     this.root.hidden = !value;
   }
 
+  /** Mode latihan tidak memakai teguran, jadi penandanya disembunyikan. */
+  set showStrikes(value: boolean) {
+    $('hud-strikes').hidden = !value;
+  }
+
   update(state: HudState): void {
     this.day.textContent = state.day;
     this.clock.textContent = state.clock;

@@ -8,7 +8,7 @@ export function $(id: string, type: ElementType<HTMLElement> = HTMLElement): HTM
   return el;
 }
 
-const SCREENS = ['title', 'memo', 'recap', 'over', 'pause'] as const;
+const SCREENS = ['title', 'memo', 'recap', 'over', 'practice', 'pause'] as const;
 export type ScreenName = (typeof SCREENS)[number];
 
 export function showScreen(name: ScreenName | null): void {

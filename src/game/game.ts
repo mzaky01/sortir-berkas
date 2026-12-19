@@ -1,9 +1,10 @@
-import { DAY_LENGTH, PRAISE, SCOLD, TARGETS } from './config';
+import { DAY_LENGTH, PRACTICE_PLAN, PRAISE, SCOLD, TARGETS } from './config';
 import type { DayPlan } from './config';
 import { clamp, clockLabel, comboMultiplier, dayPlan, docSize, lerp, projectToY, slotIndexAt, velocity } from './rules';
 import { closeDay, createScore, recordCorrect, recordWrong, startDay } from './score';
 import type { Score } from './score';
 import { createDoc, pick } from './spawner';
+import type { Mistake } from './practice';
 import type { Sample } from './rules';
 import { INK, TRAY_H, docRotation, drawScene, paintDesk, slotRect } from './render';
 import type { Floater, SlotVisual } from './render';
@@ -40,11 +41,21 @@ export interface RunSummary {
   daysCompleted: number;
 }
 
+export interface PracticeSummary {
+  filed: number;
+  wrong: number;
+  score: number;
+  mistakes: Mistake[];
+}
+
+export type GameMode = 'kerja' | 'latihan';
+
 export interface GameEvents {
   hud(state: HudState): void;
   toast(text: string, tone: 'good' | 'bad'): void;
   dayEnd(summary: DaySummary): void;
   gameOver(summary: RunSummary): void;
+  practiceEnd(summary: PracticeSummary): void;
 }
 
 export interface GameOptions {
@@ -77,6 +88,8 @@ export class Game {
   private shake = 0;
 
   private phase: Phase = 'idle';
+  private runMode: GameMode = 'kerja';
+  private mistakes: Mistake[] = [];
   private paused = false;
   private plan: DayPlan = dayPlan(0);
   private dayIndex = 0;
@@ -143,10 +156,12 @@ export class Game {
     for (const doc of this.docs) doc.spriteKey = '';
   }
 
-  newRun(): void {
+  newRun(mode: GameMode = 'kerja'): void {
+    this.runMode = mode;
+    this.mistakes = [];
     this.score = createScore();
     this.dayIndex = 0;
-    this.plan = dayPlan(0);
+    this.plan = mode === 'latihan' ? PRACTICE_PLAN : dayPlan(0);
     this.phase = 'idle';
     this.docs = [];
     this.floaters = [];
@@ -170,6 +185,10 @@ export class Game {
     this.emitHud(true);
   }
 
+  get mode(): GameMode {
+    return this.runMode;
+  }
+
   get currentPlan(): DayPlan {
     return this.plan;
   }
@@ -184,7 +203,7 @@ export class Game {
     this.floaters = [];
     this.grabs.clear();
     this.recentX = [];
-    if (this.options.tutorial() && this.dayIndex === 0) {
+    if (this.runMode === 'kerja' && this.options.tutorial() && this.dayIndex === 0) {
       const doc = this.spawn(0, 'surat', true);
       doc.speed *= 0.6;
       this.tutorialDocId = doc.id;
@@ -380,7 +399,8 @@ export class Game {
       return;
     }
 
-    const outOfStrikes = recordWrong(this.score);
+    const outOfStrikes = recordWrong(this.score) && this.runMode === 'kerja';
+    this.mistakes.push({ title: doc.title, placed: target, expected: doc.target });
     this.visual.flash[slot] = 1;
     if (!this.options.reducedMotion()) this.shake = 1;
     const hint = doc.target === 'buang' ? 'Harusnya dibuang' : `Harusnya ${TARGETS[doc.target].label}`;
@@ -388,7 +408,7 @@ export class Game {
     this.floaters.push({ x: hintX, y: fy - 8, text: hint, color: '#b3261e', t: 0, small: true });
     this.sfx.wrong();
     if ('vibrate' in navigator) navigator.vibrate(110);
-    this.events.toast(pick(SCOLD), 'bad');
+    if (this.runMode === 'kerja') this.events.toast(pick(SCOLD), 'bad');
 
     if (outOfStrikes && this.phase === 'playing') {
       this.phase = 'over';
@@ -399,6 +419,17 @@ export class Game {
   }
 
   private finishDay(): void {
+    if (this.runMode === 'latihan') {
+      this.phase = 'idle';
+      this.sfx.bell();
+      this.events.practiceEnd({
+        filed: this.score.dayFiled,
+        wrong: this.score.dayWrong,
+        score: this.score.total,
+        mistakes: this.mistakes,
+      });
+      return;
+    }
     const { bonus, restoredStrike } = closeDay(this.score);
     this.phase = 'idle';
     this.sfx.bell();
