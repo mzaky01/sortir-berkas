@@ -4,6 +4,10 @@
 
 Game web kecil tentang hari-hari anak magang di meja administrasi. Berkas datang terus dari baki, dan tugasmu memasukkan tiap berkas ke map yang benar sebelum jatuh ke map yang salah.
 
+## Kenapa game ini
+
+Kerja administrasi menuntut teliti dan cepat sekaligus: salah map satu berkas saja bisa membuat dokumen penting susah dicari. Sortir Berkas melatih dua hal itu, membaca cepat dan memutuskan tepat di bawah tekanan waktu, dalam sesi singkat yang bisa dimainkan sambil menunggu.
+
 Idenya datang dari pengalaman magang di bagian administrasi: meja penuh surat, kuitansi, formulir, dan laporan yang harus rapi sebelum jam pulang.
 
 Main langsung di HP atau laptop: https://mzaky01.github.io/sortir-berkas/
@@ -20,6 +24,8 @@ Main langsung di HP atau laptop: https://mzaky01.github.io/sortir-berkas/
 - Lima berkas benar berturut-turut menaikkan pengali skor, sampai x4.
 - Tiga kali salah map, kamu dapat surat teguran dan permainan selesai.
 - Satu hari tanpa salah menghapus satu teguran.
+- **Latihan teliti:** semua berkas datang tanpa warna dan tidak ada teguran. Di akhir ada ringkasan berkas mana saja yang salah map.
+- Skor dan hasil latihan bisa dibagikan lewat menu bagikan HP atau WhatsApp. Rekor tersimpan di perangkatmu sendiri.
 - Di laptop, tombol `1` sampai `5` mengirim berkas paling bawah ke map bernomor itu. `Esc` untuk istirahat.
 
 | Hari   | Yang baru                                              |
